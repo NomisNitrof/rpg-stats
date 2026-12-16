@@ -1,3 +1,4 @@
+import { cadre, portrait } from './portrait'
 import { atelier } from './atelier'
 import { atom, read, update } from 'claude-code'
 import type { EngineInterface, Register } from 'claude-code'
@@ -86,6 +87,21 @@ function duree(ms: number): string {
   return min >= 60 ? `${Math.floor(min / 60)} h ${String(min % 60).padStart(2, '0')}` : `${min} min`
 }
 
+// Une seule image en mémoire. Ne jamais mettre les octets dans la sauvegarde.
+let cache: { chemin: string; png: string } | undefined
+async function charger($: EngineInterface, f: Fiche, petit: boolean) {
+  try {
+    const chemin = $.plugin.root + '/' + (petit ? 'mini/' : '') + portrait(f)
+    if (cache?.chemin === chemin) return cache.png
+    const { base64 } = await $.fs.read(chemin, { as: 'bytes' })
+    if (!base64.startsWith('iVBORw0KGgo') || base64.length > (petit ? 130000 : 2796204)) return
+    cache = { chemin, png: base64 }
+    return base64
+  } catch {
+    return undefined
+  }
+}
+
 export const register: Register = on => {
   on('session.start', async ($, e, next) => {
     await $.command.register({ name: 'rpg', description: 'Ouvre la fiche de personnage' })
@@ -148,14 +164,26 @@ export const register: Register = on => {
   })
 
   on('ui.render', { component: 'Pane', requestId: PANE }, async ($, e) => {
-    const { Box, Text } = $.ui.resolve(e)
+    const { Box, Text, Image } = $.ui.resolve(e)
     const v = await read($, vue)
     const maintenant = await $.clock.now()
     const largeur = (e as { props?: { bodyColumns?: number } }).props?.bodyColumns ?? 32
+    const png = e.surface === 'desktop' || e.surface === 'terminal' ? await charger($, v.fiche, e.surface === 'desktop') : undefined
+    const colonnes = Math.max(1, Math.min(largeur, 36))
     const temps = v.session.debut ? duree(maintenant - v.session.debut) : '—'
+    const alt = classe(v.fiche) + ' · ' + rang(niveau(v.fiche.xp).niveau)
+    const visuel = () => {
+      if (!png) return null
+      if (e.surface === 'desktop') {
+        const { Svg } = $.ui.resolve(e)
+        return <Svg source={cadre(png)} alt={alt} />
+      }
+      return <Image source={{ png }} columns={colonnes} rows={Math.ceil(colonnes / 2)} alt={alt} />
+    }
     return (
       <Box flexDirection="column">
-        {atelier(v, temps, largeur).map((ligne, i) => (
+        {visuel()}
+        {atelier(v, temps, largeur, !!png).map((ligne, i) => (
           <Text key={String(i)}>
             {ligne.map((m, j) => (
               <Text key={String(j)} color={m.couleur} bold={m.gras}>{m.texte}</Text>

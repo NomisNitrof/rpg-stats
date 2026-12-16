@@ -36,7 +36,7 @@ export function piste(valeur: number, total: number, largeur: number, couleur: s
   return [t('█'.repeat(pleins) + pointe, couleur), t('─'.repeat(largeur - pleins - pointe.length), gris)]
 }
 
-export function atelier(v: Vue, duree: string, colonnes: number) {
+export function atelier(v: Vue, duree: string, colonnes: number, photo = false) {
   const w = Math.min(54, Math.max(20, Math.floor(colonnes)))
   const lignes: Fragment[][] = []
   const ligne = (...m: Fragment[]) => lignes.push(m)
@@ -56,7 +56,7 @@ export function atelier(v: Vue, duree: string, colonnes: number) {
   const coiffe = coiffes[index] ?? coiffes[6]!
   const niveauTexte = 'Niveau ' + n.niveau + ' · ' + rang(n.niveau)
   const reste = n.prochain - f.xp
-  const large = w >= 34 && niveauTexte.length <= w - 12
+  const large = !photo && w >= 34 && niveauTexte.length <= w - 12
   const portrait = [...coiffe, ' █ ▀  ▀ █ ', '  ▙ ▄▄ ▟  ', ' ▄██▄▄██▄ ', '██▀ ▐▌ ▀██']
   const infos = [
     t(court(v.nom, w - (large ? 12 : 0)), undefined, true),
