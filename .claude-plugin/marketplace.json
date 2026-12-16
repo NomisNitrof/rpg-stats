@@ -1,0 +1,5 @@
+{
+  "name": "rpg-stats",
+  "owner": { "name": "NomisNitrof" },
+  "plugins": [{ "name": "rpg-stats", "source": "./" }]
+}
