@@ -1,6 +1,6 @@
 {
   "name": "rpg-stats",
-  "version": "0.1.0",
+  "version": "0.3.0",
   "description": "Fiche de personnage façon RPG en marge droite : niveau, XP, caractéristiques et butin gagnés en travaillant avec Claude",
   "types": "./types/index.d.ts"
 }

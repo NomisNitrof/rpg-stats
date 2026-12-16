@@ -1,8 +1,10 @@
+import { cadre, portrait } from './portrait'
+import { atelier } from './atelier'
 import { atom, read, update } from 'claude-code'
 import type { EngineInterface, Register } from 'claude-code'
 
 import {
-  appliquer, barre, classe, ficheVide, gainDe, niveau, rang, score, statDe, STATS,
+  appliquer, classe, ficheVide, gainDe, niveau, rang, statDe,
 } from './regles'
 import type { Butin, Fiche, Stat, Vue } from '../types'
 
@@ -85,8 +87,19 @@ function duree(ms: number): string {
   return min >= 60 ? `${Math.floor(min / 60)} h ${String(min % 60).padStart(2, '0')}` : `${min} min`
 }
 
-function nombre(n: number): string {
-  return n.toLocaleString('fr-CA')
+// Une seule image en mémoire. Ne jamais mettre les octets dans la sauvegarde.
+let cache: { chemin: string; png: string } | undefined
+async function charger($: EngineInterface, f: Fiche, petit: boolean) {
+  try {
+    const chemin = $.plugin.root + '/' + (petit ? 'mini/' : '') + portrait(f)
+    if (cache?.chemin === chemin) return cache.png
+    const { base64 } = await $.fs.read(chemin, { as: 'bytes' })
+    if (!base64.startsWith('iVBORw0KGgo') || base64.length > (petit ? 130000 : 2796204)) return
+    cache = { chemin, png: base64 }
+    return base64
+  } catch {
+    return undefined
+  }
 }
 
 export const register: Register = on => {
@@ -151,81 +164,32 @@ export const register: Register = on => {
   })
 
   on('ui.render', { component: 'Pane', requestId: PANE }, async ($, e) => {
-    const { Box, Text } = $.ui.resolve(e)
+    const { Box, Text, Image } = $.ui.resolve(e)
     const v = await read($, vue)
     const maintenant = await $.clock.now()
-    const f = v.fiche
-    const nv = niveau(f.xp)
-    const titreSection = (t: string) => <Text bold dimColor>{`── ${t} ──`}</Text>
-    const couleurPv = (p: number) => (p > 50 ? '#3fae6a' : p > 20 ? '#e0a030' : '#d9534f')
-    const jauge = (part: number, max: number, couleur: string) => (
-      <Text color={couleur}>{barre(Math.round((20 * part) / Math.max(1, max)))}</Text>
-    )
-
+    const largeur = (e as { props?: { bodyColumns?: number } }).props?.bodyColumns ?? 32
+    const png = e.surface === 'desktop' || e.surface === 'terminal' ? await charger($, v.fiche, e.surface === 'desktop') : undefined
+    const colonnes = Math.max(1, Math.min(largeur, 36))
+    const temps = v.session.debut ? duree(maintenant - v.session.debut) : '—'
+    const alt = classe(v.fiche) + ' · ' + rang(niveau(v.fiche.xp).niveau)
+    const visuel = () => {
+      if (!png) return null
+      if (e.surface === 'desktop') {
+        const { Svg } = $.ui.resolve(e)
+        return <Svg source={cadre(png)} alt={alt} />
+      }
+      return <Image source={{ png }} columns={colonnes} rows={Math.ceil(colonnes / 2)} alt={alt} />
+    }
     return (
       <Box flexDirection="column">
-        <Text bold>{`⚔ ${v.nom}`}</Text>
-        <Text>{`Niveau ${nv.niveau} · ${rang(nv.niveau)}`}</Text>
-        <Text dimColor>{classe(f)}</Text>
-
-        <Box flexDirection="column" marginTop={1}>
-          <Text>{`✨ XP  ${nombre(f.xp - nv.depuis)} / ${nombre(nv.prochain - nv.depuis)}`}</Text>
-          {jauge(f.xp - nv.depuis, nv.prochain - nv.depuis, '#b366d1')}
-          {v.vitaux.contexte !== undefined && (
-            <Box flexDirection="column">
-              <Text>{`❤ PV (contexte restant)  ${Math.round(v.vitaux.contexte)} %`}</Text>
-              {jauge(v.vitaux.contexte, 100, couleurPv(v.vitaux.contexte))}
-            </Box>
-          )}
-          {v.vitaux.endurance !== undefined && (
-            <Box flexDirection="column">
-              <Text>{`✦ Mana (forfait 5 h)  ${Math.round(v.vitaux.endurance)} %`}</Text>
-              {jauge(v.vitaux.endurance, 100, '#4a90d9')}
-            </Box>
-          )}
-          {v.vitaux.or !== undefined && <Text>{`💰 Or dépensé  ${v.vitaux.or.toFixed(2).replace('.', ',')} $`}</Text>}
-        </Box>
-
-        <Box flexDirection="column" marginTop={1}>
-          {titreSection('Caractéristiques')}
-          {STATS.map(s => {
-            const sc = score(f.comptes[s.cle])
-            return (
-              <Box key={s.cle} flexDirection="column">
-                <Text>
-                  <Text bold color={s.couleur}>{s.cle}</Text>
-                  <Text>{` ${String(sc).padStart(2)} `}</Text>
-                  <Text color={s.couleur}>{barre(sc)}</Text>
-                </Text>
-                <Text dimColor>{`   ${s.nom} · ${nombre(f.comptes[s.cle])} ${s.quoi}`}</Text>
-              </Box>
-            )
-          })}
-        </Box>
-
-        <Box flexDirection="column" marginTop={1}>
-          {titreSection('Combat en cours')}
-          <Text>{`⏱ ${v.session.debut ? duree(maintenant - v.session.debut) : '—'} · +${nombre(v.session.xp)} XP · ${v.session.coups} coups`}</Text>
-          <Text>{`🎯 ${v.session.critiques} critiques · 💥 ${v.session.degats} dégâts subis`}</Text>
-        </Box>
-
-        <Box flexDirection="column" marginTop={1}>
-          {titreSection('Butin récent')}
-          {v.butin.length === 0 && <Text dimColor>Rien encore. À l'ouvrage !</Text>}
-          {v.butin.map((b, i) => (
-            <Text key={String(i)}
-              bold={b.genre === 'niveau' || b.genre === 'quete'}
-              color={b.genre === 'degat' ? '#d9534f' : b.genre === 'niveau' ? '#b366d1' : b.genre === 'quete' || b.genre === 'critique' ? '#e0a030' : undefined}
-              dimColor={b.genre === 'gain'}>
-              {b.genre === 'niveau' ? `⬆ ${b.texte}` : b.genre === 'degat' ? `💥 ${b.texte}` : `+${b.xp} XP  ${b.texte}`}
-            </Text>
-          ))}
-        </Box>
-
-        <Box flexDirection="column" marginTop={1}>
-          {titreSection('Palmarès')}
-          <Text dimColor>{`${f.sessions} sessions · ${f.quetes} quêtes (PR) · ${f.critiques} commits · ${f.degats} dégâts`}</Text>
-        </Box>
+        {visuel()}
+        {atelier(v, temps, largeur, !!png).map((ligne, i) => (
+          <Text key={String(i)}>
+            {ligne.map((m, j) => (
+              <Text key={String(j)} color={m.couleur} bold={m.gras}>{m.texte}</Text>
+            ))}
+          </Text>
+        ))}
       </Box>
     )
   })
