@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="448" height="688" viewBox="0 0 448 688">
+<title>Fiche de démonstration sur 40 colonnes</title>
+<rect width="448" height="688" rx="14" fill="#101623"/>
+<g font-family="DejaVu Sans Mono, monospace" font-size="16" xml:space="preserve">
+<text x="24" y="39" fill="#62b4ef">     ▄█▀  </text><text x="144" y="39" fill="#e6ecf6" font-weight="bold">Aster</text>
+<text x="24" y="59" fill="#62b4ef">   ▄███▄  </text><text x="144" y="59" fill="#edb653" font-weight="bold">Niveau 5 · Compagnon</text>
+<text x="24" y="79" fill="#62b4ef">▀████████▀</text><text x="144" y="79" fill="#62b4ef">Érudit des archives</text>
+<text x="24" y="99" fill="#df996d"> █ ▀  ▀ █ </text>
+<text x="24" y="119" fill="#df996d">  ▙ ▄▄ ▟  </text><text x="144" y="119" fill="#e6ecf6">1 234 XP au total</text>
+<text x="24" y="139" fill="#62b4ef"> ▄██▄▄██▄ </text><text x="144" y="139" fill="#8995aa">Prochain niveau</text>
+<text x="24" y="159" fill="#62b4ef">██▀ ▐▌ ▀██</text><text x="144" y="159" fill="#4cc79a">266 XP à gagner</text>
+<text x="24" y="179" fill="#bb91fa" font-weight="bold">✦ XP</text><text x="64" y="179" fill="#e6ecf6">                           234 / 500</text>
+<text x="24" y="199" fill="#bb91fa">██████████████████▸</text><text x="214" y="199" fill="#8995aa">─────────────────────</text>
+<text x="24" y="219" fill="#4cc79a" font-weight="bold">♥ PV · contexte</text><text x="174" y="219" fill="#e6ecf6">                     62 %</text>
+<text x="24" y="239" fill="#4cc79a">████████████████████████▸</text><text x="274" y="239" fill="#8995aa">───────────────</text>
+<text x="24" y="259" fill="#62b4ef" font-weight="bold">♦ Mana · 5 h</text><text x="144" y="259" fill="#e6ecf6">                        80 %</text>
+<text x="24" y="279" fill="#62b4ef">████████████████████████████████▸</text><text x="354" y="279" fill="#8995aa">───────</text>
+<text x="24" y="299" fill="#edb653" font-weight="bold">◈ Or dépensé</text><text x="144" y="299" fill="#e6ecf6">                      3,50 $</text>
+<text x="24" y="319" fill="#edb653" font-weight="bold">◆ APTITUDES </text><text x="144" y="319" fill="#8995aa">────────────────────────────</text>
+<text x="24" y="339" fill="#f36b73"> FOR 20 </text><text x="104" y="339" fill="#f36b73">██████████▸</text><text x="214" y="339" fill="#8995aa">─────</text><text x="264" y="339" fill="#e6ecf6">   400 commandes</text>
+<text x="24" y="359" fill="#edb653"> DEX 10 </text><text x="104" y="359" fill="#edb653">█████▸</text><text x="164" y="359" fill="#8995aa">──────────</text><text x="264" y="359" fill="#e6ecf6">    120 fichiers</text>
+<text x="24" y="379" fill="#62b4ef" font-weight="bold">◆INT 30 </text><text x="104" y="379" fill="#62b4ef">████████████████</text><text x="264" y="379" fill="#e6ecf6">    900 lectures</text>
+<text x="24" y="399" fill="#4cc79a"> SAG  5 </text><text x="104" y="399" fill="#4cc79a">██▸</text><text x="134" y="399" fill="#8995aa">─────────────</text><text x="264" y="399" fill="#e6ecf6">   30 connexions</text>
+<text x="24" y="419" fill="#bb91fa"> CHA  3 </text><text x="104" y="419" fill="#bb91fa">█▸</text><text x="124" y="419" fill="#8995aa">──────────────</text><text x="264" y="419" fill="#e6ecf6">       12 agents</text>
+<text x="24" y="439" fill="#9faec8"> CON  8 </text><text x="104" y="439" fill="#9faec8">████▸</text><text x="154" y="439" fill="#8995aa">───────────</text><text x="264" y="439" fill="#e6ecf6">     80 messages</text>
+<text x="24" y="459" fill="#edb653" font-weight="bold">◆ COMBAT </text><text x="114" y="459" fill="#8995aa">───────────────────────────────</text>
+<text x="24" y="479" fill="#4cc79a" font-weight="bold">+42 XP</text><text x="84" y="479" fill="#e6ecf6">                            1 h 15</text>
+<text x="24" y="499" fill="#e6ecf6" font-weight="bold">10 coups</text><text x="104" y="499" fill="#e6ecf6">                         2 crit.</text>
+<text x="24" y="519" fill="#f36b73" font-weight="bold">Dégâts subis</text><text x="144" y="519" fill="#e6ecf6">                           1</text>
+<text x="24" y="539" fill="#edb653" font-weight="bold">◆ BUTIN </text><text x="104" y="539" fill="#8995aa">────────────────────────────────</text>
+<text x="24" y="559" fill="#edb653" font-weight="bold">+25 XP </text><text x="94" y="559" fill="#edb653" font-weight="bold">Quête accomplie : PR ouverte</text>
+<text x="24" y="579" fill="#edb653" font-weight="bold">+10 XP </text><text x="94" y="579" fill="#edb653" font-weight="bold">Coup critique : commit</text>
+<text x="24" y="599" fill="#4cc79a">+3 XP </text><text x="84" y="599" fill="#e6ecf6">Edit atelier.ts</text>
+<text x="24" y="619" fill="#edb653" font-weight="bold">◆ PALMARÈS </text><text x="134" y="619" fill="#8995aa">─────────────────────────────</text>
+<text x="24" y="639" fill="#e6ecf6" font-weight="bold">7 sessions</text><text x="124" y="639" fill="#e6ecf6">                          4 PR</text>
+<text x="24" y="659" fill="#e6ecf6" font-weight="bold">12 commits</text><text x="124" y="659" fill="#e6ecf6">                      5 dégâts</text>
+</g></svg>

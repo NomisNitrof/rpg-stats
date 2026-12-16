@@ -1,3 +1,4 @@
+import { atelier, piste } from './atelier'
 import { expect, test } from 'claude-code/testing'
 
 import { appliquer, classe, ficheVide, gainDe, niveau, score, statDe } from './regles'
@@ -56,7 +57,25 @@ test('la fiche se dessine partout', async ($, on) => {
     expect(await ui.find({ type: 'Text', text: /Niveau 5 · Compagnon/ })).toBeDefined()
     expect(await ui.find({ type: 'Text', text: /Érudit des archives/ })).toBeDefined()
     expect(await ui.find({ type: 'Text', text: /1 h 15/ })).toBeDefined()
-    expect(await ui.find({ type: 'Text', text: /PV \(contexte restant\)  62 %/ })).toBeDefined()
+    expect(await ui.find({ type: 'Text', text: /62 %/ })).toBeDefined()
+    expect(await ui.find({ type: 'Text', text: /▄█▀/ })).toBeDefined()
     await ui.unmount()
   }
+})
+
+test('la fiche reste lisible aux seuils de largeur et de niveau', () => {
+  const fiche = { ...ficheVide(), xp: 43500, comptes: { ...ficheVide().comptes, SAG: 900, FOR: 400 } }
+  for (const w of [20, 24, 32, 33, 34, 40, 54]) {
+    const lignes = atelier({
+      nom: 'Long'.repeat(20), fiche,
+      session: { debut: 1, xp: 200, coups: 123, degats: 0, critiques: 12 },
+      vitaux: { contexte: 100, endurance: 0, or: 0 },
+      butin: [{ xp: 3, genre: 'gain', texte: 'Edit ' + 'a'.repeat(80) }],
+    }, '1 h 15', w).map(l => l.map(m => m.texte).join(''))
+    expect(lignes.every(l => l.length <= w)).toBe(true)
+    expect(lignes.some(l => l.includes('◆SAG'))).toBe(true)
+    expect(lignes.some(l => /3\s000/.test(l))).toBe(true)
+  }
+  expect(piste(20, 30, 12, 'red')[0]!.texte).toBe('████████▸')
+  expect(piste(30, 30, 12, 'red')[0]!.texte).toBe('████████████')
 })
