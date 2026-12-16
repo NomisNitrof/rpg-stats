@@ -104,7 +104,7 @@ test('chaque classe possède cinq portraits aux seuils des rangs', () => {
 test('un portrait manquant laisse la fiche disponible', async ($, on) => {
   on('fs.read', () => ({ value: { base64: '' } }))
   on('clock.now', () => ({ value: 1 }))
-  on('state.get', () => ({ value: { version: 0 } }))
+  on('state.get', () => ({ value: { value: undefined, version: 0 } }))
   const ui = await $.ui.mount({ ...PANE, surface: 'desktop' })
   expect(await ui.find({ type: 'Text', text: /Vagabond sans classe/ })).toBeDefined()
   expect(await ui.find({ type: 'Svg' })).toBe(undefined)
