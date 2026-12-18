@@ -12,6 +12,7 @@ const PANE = 'rpg-stats'
 const TITRE = 'Fiche de personnage'
 const CLE = 'fiche'
 const MINUTE = 60 * 1000
+const RELECTURE = 15 * 1000
 
 const vue = atom(
   { plugin: 'rpg-stats', key: 'vue' } as const,
@@ -37,6 +38,16 @@ async function changerFiche($: EngineInterface, fn: (f: Fiche) => Fiche): Promis
   }
   const f = ((await $.store.get(CLE)) as Fiche | undefined) ?? ficheVide()
   return { avant: f, apres: f }
+}
+
+/** Relit la fiche partagée : une autre session a pu la faire avancer pendant que celle-ci attendait. */
+export async function relireFiche($: EngineInterface) {
+  const lu = (await $.store.get(CLE)) as Fiche | undefined
+  if (!lu) return
+  const f = { ...ficheVide(), ...lu, comptes: { ...ficheVide().comptes, ...lu.comptes } }
+  const v = await read($, vue)
+  if (JSON.stringify(v.fiche) === JSON.stringify(f)) return
+  await update($, vue, (w: Vue) => ({ ...w, fiche: f }))
 }
 
 async function lireVitaux($: EngineInterface): Promise<Vue['vitaux']> {
@@ -131,11 +142,15 @@ export const register: Register = on => {
     $.clock.every(MINUTE, () => {
       void lireVitaux($).then(vitaux => update($, vue, (v: Vue) => ({ ...v, vitaux })))
     })
+    $.clock.every(RELECTURE, () => {
+      void relireFiche($).catch(() => undefined)
+    })
     void $.ui.open({ id: PANE, title: TITRE })
     return next(e)
   })
 
   on('command.run', { command: 'rpg' }, async $ => {
+    await relireFiche($).catch(() => undefined)
     await $.ui.open({ id: PANE, title: TITRE })
     return { text: 'Fiche de personnage ouverte.' }
   })
