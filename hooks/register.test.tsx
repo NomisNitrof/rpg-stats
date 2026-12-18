@@ -110,3 +110,17 @@ test('un portrait manquant laisse la fiche disponible', async ($, on) => {
   expect(await ui.find({ type: 'Svg' })).toBe(undefined)
   await ui.unmount()
 })
+
+test('une session au repos rattrape la fiche partagée', async ($, on) => {
+  const autre = { ...ficheVide(), xp: 5000, sessions: 9, comptes: { ...ficheVide().comptes, FOR: 300 } }
+  on('store.get', () => ({ value: autre }))
+  on('fs.read', () => ({ value: { base64: '' } }))
+  on('clock.now', () => ({ value: 1 }))
+  on('ui.open', () => ({ value: { isPlaced: true } }))
+  // Le banc d'essai complète origin et presentation ; son type ne le dit pas.
+  await $.command.run({ command: 'rpg', args: '' } as Parameters<typeof $.command.run>[0])
+  const ui = await $.ui.mount({ ...PANE, surface: 'vscode' })
+  expect(await ui.find({ type: 'Text', text: /Niveau 10 · Maître/ })).toBeDefined()
+  expect(await ui.find({ type: 'Text', text: /9 sessions/ })).toBeDefined()
+  await ui.unmount()
+})
