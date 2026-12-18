@@ -13,6 +13,7 @@ const TITRE = 'Fiche de personnage'
 const CLE = 'fiche'
 const MINUTE = 60 * 1000
 const RELECTURE = 15 * 1000
+export const MODE_EMPLOI = 'https://github.com/NomisNitrof/rpg-stats/blob/main/docs/mode-emploi.md'
 
 const vue = atom(
   { plugin: 'rpg-stats', key: 'vue' } as const,
@@ -152,7 +153,7 @@ export const register: Register = on => {
   on('command.run', { command: 'rpg' }, async $ => {
     await relireFiche($).catch(() => undefined)
     await $.ui.open({ id: PANE, title: TITRE })
-    return { text: 'Fiche de personnage ouverte.' }
+    return { text: `Fiche de personnage ouverte. Mode d'emploi : ${MODE_EMPLOI}` }
   })
 
   on('prompt.submit', async ($, e, next) => {
@@ -179,7 +180,7 @@ export const register: Register = on => {
   })
 
   on('ui.render', { component: 'Pane', requestId: PANE }, async ($, e) => {
-    const { Box, Text, Image } = $.ui.resolve(e)
+    const { Box, Text, Image, Link } = $.ui.resolve(e)
     const v = await read($, vue)
     const maintenant = await $.clock.now()
     const largeur = (e as { props?: { bodyColumns?: number } }).props?.bodyColumns ?? 32
@@ -205,6 +206,8 @@ export const register: Register = on => {
             ))}
           </Text>
         ))}
+        <Text> </Text>
+        <Link href={MODE_EMPLOI} label="? Mode d'emploi" />
       </Box>
     )
   })
