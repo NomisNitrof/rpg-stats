@@ -21,6 +21,8 @@ Un mod Claude Code qui ouvre, en marge droite, une fiche de personnage façon RP
 
 La fiche dure d'une session à l'autre, et toutes vos sessions ouvertes l'alimentent ensemble. La commande `/rpg` rouvre le panneau.
 
+**Pour tout comprendre en cinq minutes : [mode d'emploi](docs/mode-emploi.md).**
+
 ## Fiche de l’atelier
 
 Le même artisan évolue dans six métiers. Le décor et le médaillon suivent la classe dominante. L’équipement progresse aux niveaux 1, 5, 10, 20 et 30. Avant la première action, le vagabond prend le portrait de l’apprenti ébéniste.
