@@ -2,6 +2,7 @@ import { portrait } from './portrait'
 import { STATS, seuil } from './regles'
 import { atelier, piste } from './atelier'
 import { expect, test } from 'claude-code/testing'
+import { MODE_EMPLOI } from './register'
 
 import { appliquer, classe, ficheVide, gainDe, niveau, score, statDe } from './regles'
 
@@ -61,6 +62,7 @@ test('la fiche se dessine partout', async ($, on) => {
     expect(await ui.find({ type: 'Text', text: /Érudit des archives/ })).toBeDefined()
     expect(await ui.find({ type: 'Text', text: /1 h 15/ })).toBeDefined()
     expect(await ui.find({ type: 'Text', text: /62 %/ })).toBeDefined()
+    expect((await ui.find({ type: 'Link' }))?.props.href).toBe(MODE_EMPLOI)
     if (surface === 'desktop' || surface === 'terminal') {
       expect(await ui.find({ type: surface === 'desktop' ? 'Svg' : 'Image' })).toBeDefined()
     } else {
